@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>EHS Induction Assessment — Project DayOne</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#eef2f7;--card:#ffffff;--text:#0f172a;--sub:#64748b;--border:#dbe2ec;
+  --blue:#1e40af;--blue-light:#eff6ff;--blue-mid:#3b82f6;
+  --green:#16a34a;--green-bg:#f0fdf4;--green-border:#86efac;
+  --red:#dc2626;--red-bg:#fef2f2;--red-border:#fca5a5;
+  --radius:12px;--font:'Segoe UI','Helvetica Neue',system-ui,-apple-system,sans-serif;
+}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--font);background:linear-gradient(160deg,#eef2f7 0%,#d9e2ec 100%);color:var(--text);min-height:100vh;min-height:100dvh;display:flex;justify-content:center;padding:16px 10px 40px}
+input{font-family:var(--font)}
+button{font-family:var(--font);cursor:pointer;transition:filter .12s,transform .1s}
+button:hover{filter:brightness(1.05)}
+button:active{transform:scale(.97)}
+
+.app{width:100%;max-width:640px}
+
+/* ── Screens ── */
+.screen{display:none;flex-direction:column;gap:14px;animation:fadeUp .35s ease}
+.screen.active{display:flex}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* ── Card ── */
+.card{background:var(--card);border-radius:16px;padding:26px 22px;box-shadow:0 6px 30px rgba(15,23,42,.07)}
+
+/* ── Logo row ── */
+.logo-row{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.logo-icon{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#1e40af,#2563eb);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(30,64,175,.25)}
+.logo-icon svg{width:24px;height:24px}
+.logo-title{font-size:16.5px;font-weight:700;line-height:1.2;color:var(--text)}
+.logo-sub{font-size:11.5px;color:var(--sub);margin-top:2px}
+
+/* ── Pills ── */
+.pill-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+.pill{background:var(--blue-light);color:var(--blue);font-size:10.5px;font-weight:600;padding:4px 10px;border-radius:20px}
+
+/* ── Divider ── */
+.divider{height:1px;background:var(--border);margin:4px 0}
+
+/* ── Fields ── */
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:11.5px;font-weight:600;color:#334155;letter-spacing:.15px}
+.field label .req{color:var(--red)}
+.input{padding:10px 14px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:14px;color:var(--text);background:#f8fafc;outline:none;transition:all .2s;width:100%}
+.input:focus{border-color:var(--blue-mid);background:#fff;box-shadow:0 0 0 3px rgba(59,130,246,.12)}
+.input-pin{text-align:center;font-size:22px;letter-spacing:8px}
+.error-text{color:var(--red);font-size:12px}
+
+/* ── Buttons ── */
+.btn{padding:12px 20px;border:none;border-radius:10px;font-size:14px;font-weight:600;width:100%;letter-spacing:.15px}
+.btn-primary{background:linear-gradient(135deg,#1e40af,#2563eb);color:#fff;box-shadow:0 2px 10px rgba(30,64,175,.2)}
+.btn-green{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;box-shadow:0 2px 10px rgba(22,163,74,.2)}
+.btn-sec{padding:9px 16px;background:#f1f5f9;color:#334155;font-size:13px;font-weight:600;border:1.5px solid #e2e8f0;border-radius:10px;width:auto}
+.btn-ghost{background:none;border:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:6px 10px;width:auto}
+.btn-row{display:flex;gap:10px}
+
+/* ── Quiz header ── */
+.quiz-top{display:flex;justify-content:space-between;align-items:center}
+.quiz-top-left{display:flex;align-items:center;gap:10px}
+.q-num{font-size:15px;font-weight:700}
+.q-num span{color:var(--sub);font-weight:400}
+.answered-pill{font-size:10.5px;font-weight:600;color:var(--blue-mid);background:var(--blue-light);padding:3px 10px;border-radius:20px}
+.timer{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700;padding:6px 14px;border-radius:10px;border:1.5px solid;font-variant-numeric:tabular-nums}
+.timer.ok{background:var(--green-bg);color:var(--green);border-color:var(--green-border)}
+.timer.urgent{background:var(--red-bg);color:var(--red);border-color:var(--red-border)}
+.timer svg{width:15px;height:15px}
+
+/* ── Progress ── */
+.prog-track{height:4px;background:#e2e8f0;border-radius:10px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,#3b82f6,#1d4ed8);border-radius:10px;transition:width .35s ease}
+
+/* ── Question card ── */
+.q-card{background:var(--card);border-radius:14px;padding:22px 18px;box-shadow:0 4px 20px rgba(15,23,42,.06)}
+.q-text{font-size:14.5px;font-weight:600;line-height:1.55;margin-bottom:16px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt-btn{display:flex;align-items:center;gap:11px;padding:11px 14px;border:1.5px solid #e2e8f0;border-radius:10px;background:#fafbfc;font-size:13px;color:#334155;text-align:left;line-height:1.4;transition:all .15s}
+.opt-btn.sel{border-color:var(--blue-mid);background:var(--blue-light);color:#1e3a8a;box-shadow:0 0 0 3px rgba(59,130,246,.08)}
+.opt-lbl{width:26px;height:26px;border-radius:7px;background:#e2e8f0;color:var(--sub);display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;flex-shrink:0}
+.opt-btn.sel .opt-lbl{background:var(--blue-mid);color:#fff}
+
+/* ── Nav row ── */
+.nav-row{display:flex;justify-content:space-between;gap:10px}
+
+/* ── Dots ── */
+.dots{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;padding:4px 0}
+.dot{width:26px;height:26px;border-radius:6px;border:none;font-size:9.5px;font-weight:600;display:flex;align-items:center;justify-content:center;transition:all .12s}
+
+/* ── Modal ── */
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:999;padding:16px}
+.modal-box{background:#fff;border-radius:16px;padding:26px 24px;max-width:360px;width:100%;box-shadow:0 20px 60px rgba(15,23,42,.2);text-align:center}
+.modal-box h3{font-size:17px;margin-bottom:8px}
+.modal-box p{font-size:13px;color:#475569}
+.modal-box .warn{color:var(--red);font-size:12px;margin-top:4px}
+.modal-actions{display:flex;gap:10px;margin-top:20px}
+.modal-actions button{flex:1}
+
+/* ── Result banner ── */
+.res-banner{border-radius:16px;padding:30px 24px;text-align:center;color:#fff}
+.res-banner.pass{background:linear-gradient(135deg,#16a34a,#059669)}
+.res-banner.fail{background:linear-gradient(135deg,#dc2626,#b91c1c)}
+.res-banner .icon{font-size:48px;margin-bottom:4px}
+.res-banner h2{font-size:24px;margin-bottom:4px}
+.res-banner p{font-size:13px;color:rgba(255,255,255,.85)}
+
+/* ── Score row ── */
+.score-row{display:flex;gap:10px}
+.score-box{flex:1;background:#fff;border-radius:12px;padding:14px 8px;text-align:center;box-shadow:0 2px 10px rgba(15,23,42,.05)}
+.score-val{font-size:21px;font-weight:700}
+.score-lbl{font-size:10.5px;color:var(--sub);font-weight:600;margin-top:2px}
+
+/* ── Wrong answers ── */
+.wrong-box{background:#fff;border-radius:12px;padding:18px 16px;box-shadow:0 2px 10px rgba(15,23,42,.05);max-height:380px;overflow-y:auto}
+.wrong-box h3{font-size:14px;color:#b91c1c;margin-bottom:14px}
+.wrong-item{padding:10px 0;border-bottom:1px solid #f1f5f9}
+.wrong-item:last-child{border:none}
+.wrong-q{font-weight:600;font-size:13px;margin-bottom:5px}
+.wrong-picked{font-size:12px;color:var(--red)}
+.wrong-correct{font-size:12px;color:var(--green)}
+
+/* ── Admin ── */
+.stat-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.stat-card{flex:1;min-width:90px;background:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 2px 10px rgba(15,23,42,.05)}
+.stat-card .num{font-size:22px;font-weight:700}
+.stat-card .lbl{font-size:11px;color:var(--sub)}
+.stat-card.blue{border-left:4px solid var(--blue-mid)}
+.stat-card.green{border-left:4px solid var(--green)}
+.stat-card.red{border-left:4px solid var(--red)}
+.section{background:#fff;border-radius:14px;padding:20px 18px;box-shadow:0 2px 12px rgba(15,23,42,.05)}
+.section-title{font-size:14.5px;font-weight:700;margin-bottom:14px}
+.settings-row{display:flex;gap:14px;flex-wrap:wrap}
+.settings-row .field{flex:1;min-width:140px}
+.tbl-wrap{overflow-x:auto;border-radius:10px;border:1px solid #e2e8f0}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;padding:10px 12px;background:#f8fafc;color:var(--sub);font-weight:600;font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;border-bottom:1.5px solid #e2e8f0;white-space:nowrap}
+td{padding:10px 12px;color:#334155;white-space:nowrap;border-bottom:1px solid #f1f5f9}
+tr:hover td{background:#f8fafc}
+.badge{padding:3px 10px;border-radius:20px;font-size:10.5px;font-weight:700}
+.badge.pass{background:#dcfce7;color:#15803d}
+.badge.fail{background:#fee2e2;color:#b91c1c}
+.view-btn{padding:4px 12px;background:var(--blue-light);color:var(--blue);border:1px solid #bfdbfe;border-radius:8px;font-size:11.5px;font-weight:600}
+.refresh-btn{padding:5px 12px;background:#f8fafc;color:var(--blue-mid);border:1px solid #bfdbfe;border-radius:8px;font-size:11.5px;font-weight:600}
+.refresh-btn.red{color:var(--red);border-color:var(--red-border)}
+.admin-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:8px}
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+.section-header .section-title{margin:0}
+.g-sheet-status{font-size:11px;padding:4px 10px;border-radius:20px;font-weight:600}
+.g-sheet-status.on{background:#dcfce7;color:#15803d}
+.g-sheet-status.off{background:#fee2e2;color:#b91c1c}
+
+.hidden{display:none!important}
+@media(max-width:400px){
+  .card{padding:20px 16px}
+  .q-card{padding:18px 14px}
+  .score-row{flex-wrap:wrap}
+  .stat-row{flex-direction:column}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<!-- ═══════════════ LOGIN ═══════════════ -->
+<div class="screen active" id="scr-login">
+  <div class="card">
+    <div class="logo-row">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+      </div>
+      <div>
+        <div class="logo-title">EHS Induction Assessment</div>
+        <div class="logo-sub">Project DayOne — Safety Induction Course</div>
+      </div>
+    </div>
+    <div class="pill-row">
+      <span class="pill">📝 60 Questions</span>
+      <span class="pill" id="pill-pass">✓ Pass: 75%</span>
+      <span class="pill" id="pill-time">⏱ 45 min</span>
+    </div>
+    <div class="divider"></div>
+    <div class="field">
+      <label>Full Name <span class="req">*</span></label>
+      <input class="input" id="inp-name" placeholder="Enter your full name">
+    </div>
+    <div class="field">
+      <label>Company <span class="req">*</span></label>
+      <input class="input" id="inp-company" placeholder="Contractor / company name">
+    </div>
+    <div class="field">
+      <label>NRIC / Work Permit No. <span class="req">*</span></label>
+      <input class="input" id="inp-nric" placeholder="e.g. S1234567A or WP-123456">
+    </div>
+    <div class="error-text hidden" id="login-err">Please fill in all fields.</div>
+    <button class="btn btn-primary" onclick="startQuiz()">Start Assessment →</button>
+    <div style="text-align:center;margin-top:2px">
+      <button class="btn-ghost" onclick="showScreen('scr-admin-login')">Admin Panel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ QUIZ ═══════════════ -->
+<div class="screen" id="scr-quiz">
+  <div class="quiz-top">
+    <div class="quiz-top-left">
+      <span class="q-num" id="q-counter">Q1<span>/60</span></span>
+      <span class="answered-pill" id="answered-pill">0 answered</span>
+    </div>
+    <div class="timer ok" id="timer-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span id="timer-text">45:00</span>
+    </div>
+  </div>
+  <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  <div class="q-card">
+    <p class="q-text" id="q-text"></p>
+    <div class="opts" id="opts-container"></div>
+  </div>
+  <div class="nav-row">
+    <button class="btn-sec" id="btn-prev" onclick="navQ(-1)">← Prev</button>
+    <button class="btn btn-primary" id="btn-next" onclick="navQ(1)" style="width:auto;padding:10px 22px">Next →</button>
+  </div>
+  <div class="dots" id="dots-container"></div>
+</div>
+
+<!-- ═══════════════ CONFIRM MODAL ═══════════════ -->
+<div class="overlay hidden" id="confirm-overlay">
+  <div class="modal-box">
+    <div style="font-size:32px;margin-bottom:8px">📋</div>
+    <h3>Submit Assessment?</h3>
+    <p>You answered <strong id="conf-answered">0</strong> of <strong id="conf-total">60</strong> questions.</p>
+    <p class="warn hidden" id="conf-warn"></p>
+    <div class="modal-actions">
+      <button class="btn btn-sec" onclick="closeConfirm()">Go Back</button>
+      <button class="btn btn-green" onclick="doSubmit()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ RESULT ═══════════════ -->
+<div class="screen" id="scr-result">
+  <div class="res-banner" id="res-banner">
+    <div class="icon" id="res-icon"></div>
+    <h2 id="res-status"></h2>
+    <p id="res-user"></p>
+  </div>
+  <div class="score-row">
+    <div class="score-box"><div class="score-val" id="res-pct"></div><div class="score-lbl">Score</div></div>
+    <div class="score-box"><div class="score-val" id="res-correct"></div><div class="score-lbl">Correct</div></div>
+    <div class="score-box"><div class="score-val" id="res-pass"></div><div class="score-lbl">Pass Mark</div></div>
+  </div>
+  <div class="wrong-box hidden" id="res-wrong-box">
+    <h3 id="res-wrong-title"></h3>
+    <div id="res-wrong-list"></div>
+  </div>
+  <button class="btn btn-primary" onclick="backToHome()">← Back to Home</button>
+</div>
+
+<!-- ═══════════════ ADMIN LOGIN ═══════════════ -->
+<div class="screen" id="scr-admin-login">
+  <div class="card" style="text-align:center">
+    <div style="font-size:36px;margin-bottom:8px">🔐</div>
+    <h2 style="font-size:19px;margin-bottom:4px">Admin Login</h2>
+    <p style="font-size:12px;color:var(--sub)">Enter the admin PIN to manage quiz settings and view results.</p>
+    <div class="divider" style="margin:12px 0"></div>
+    <input class="input input-pin" type="password" maxlength="6" id="inp-pin" placeholder="• • • •">
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn-sec" onclick="showScreen('scr-login')" style="flex:1">Back</button>
+      <button class="btn btn-primary" onclick="adminLogin()" style="flex:1">Enter</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ ADMIN DASHBOARD ═══════════════ -->
+<div class="screen" id="scr-admin">
+  <div class="admin-header">
+    <div>
+      <h2 style="font-size:20px">Admin Dashboard</h2>
+      <p style="font-size:12px;color:var(--sub)">Manage quiz settings & view results</p>
+    </div>
+    <button class="btn-sec" onclick="adminLogout()">Logout</button>
+  </div>
+  <div class="stat-row">
+    <div class="stat-card blue"><div class="num" id="stat-total">0</div><div class="lbl">Total Attempts</div></div>
+    <div class="stat-card green"><div class="num" id="stat-pass">0</div><div class="lbl">Passed</div></div>
+    <div class="stat-card red"><div class="num" id="stat-fail">0</div><div class="lbl">Failed</div></div>
+  </div>
+  <div class="section">
+    <div class="section-title">⚙ Quiz Settings</div>
+    <div class="settings-row">
+      <div class="field">
+        <label>Pass Percentage (%)</label>
+        <input class="input" type="number" min="1" max="100" id="set-pass" value="75" onchange="saveSettings()">
+      </div>
+      <div class="field">
+        <label>Time Limit (minutes)</label>
+        <input class="input" type="number" min="1" max="180" id="set-time" value="45" onchange="saveSettings()">
+      </div>
+    </div>
+    <div style="margin-top:14px">
+      <div class="section-title" style="font-size:12px">📡 Google Sheets URL</div>
+      <input class="input" type="url" id="set-gsheet" placeholder="Paste your Apps Script Web App URL here" onchange="saveSettings()" style="font-size:12px">
+      <div style="margin-top:6px">
+        <span class="g-sheet-status" id="gsheet-status">Not configured</span>
+      </div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">📊 Local Results (<span id="res-count">0</span>)</div>
+      <div style="display:flex;gap:6px">
+        <button class="refresh-btn" onclick="loadAdminResults()">↻ Refresh</button>
+        <button class="refresh-btn red" onclick="clearResults()">Clear All</button>
+      </div>
+    </div>
+    <div id="admin-table-wrap"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ ADMIN DETAIL ═══════════════ -->
+<div class="screen" id="scr-admin-detail">
+  <button class="btn-ghost" onclick="showScreen('scr-admin')" style="align-self:flex-start;margin-bottom:4px">← Back to All Results</button>
+  <div class="res-banner" id="det-banner">
+    <h3 id="det-name" style="font-size:17px;margin-bottom:4px"></h3>
+    <p id="det-info" style="font-size:12px;color:rgba(255,255,255,.8)"></p>
+    <p id="det-date" style="font-size:11px;color:rgba(255,255,255,.65);margin-top:2px"></p>
+  </div>
+  <div class="score-row">
+    <div class="score-box"><div class="score-val" id="det-pct"></div><div class="score-lbl">Score</div></div>
+    <div class="score-box"><div class="score-val" id="det-correct"></div><div class="score-lbl">Correct</div></div>
+    <div class="score-box"><div class="score-val" id="det-result"></div><div class="score-lbl">Result</div></div>
+  </div>
+  <div class="wrong-box hidden" id="det-wrong-box">
+    <h3 id="det-wrong-title"></h3>
+    <div id="det-wrong-list"></div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// QUESTION BANK (60)
+// ═══════════════════════════════════════════════════════════════
+const QS=[
+{id:1,q:"What is Acme's annual target for fatal accidents?",o:["Less than five","Zero","Below the industry average","One per project"],a:1},
+{id:2,q:"Which of the following is one of Acme's EHS targets?",o:["No target is set","A maximum of 5 minor injuries","Zero authorities' fines and Stop Work Orders","Two incidents per month"],a:2},
+{id:3,q:"The EHS & Security Policy applies to:",o:["Everyone, including vendors and subcontractors","Office workers only","Acme staff only","Managers only"],a:0},
+{id:4,q:"Before entering the site, all personnel must report to the:",o:["Security guard","EHS Officer","Site supervisor","Project Manager"],a:0},
+{id:5,q:"Security guards are allowed to:",o:["Pay your wages","Check your personal belongings","Drive site vehicles","Approve permits"],a:1},
+{id:6,q:"Taking photos within the construction site is:",o:["Allowed only by workers","Allowed anytime","Allowed with a phone","Strictly not allowed"],a:3},
+{id:7,q:"Using mobile devices while working at your location or while walking is:",o:["Allowed during breaks only","Allowed for supervisors","Allowed","Not allowed"],a:3},
+{id:8,q:"What happens if you fail to display your security pass?",o:["A violation notice is issued","You get a free replacement","You receive a bonus","Nothing"],a:0},
+{id:9,q:"Smoking on site is allowed only at the:",o:["Rest area","Designated smoking corner","Work zone","Car park"],a:1},
+{id:10,q:"You are allowed to eat and rest only at the:",o:["Storage area","Work location","Designated rest area","Scaffold"],a:2},
+{id:11,q:"Contractors must carry out housekeeping at their work zone:",o:["Once a month","Only when told","Once a week","Before each shift end or upon completion of the activity"],a:3},
+{id:12,q:"When the alarm is activated, you should first:",o:["Not panic, stop all work and switch off machines/equipment","Continue working","Hide","Run to the gate"],a:0},
+{id:13,q:"When evacuating, you should leave the area by:",o:["The longest route","The nearest/safest route following the escape directions to the assembly area","Climbing over fences","Any vehicle"],a:1},
+{id:14,q:"After reaching the assembly area, you must:",o:["Take a break","Leave the site","Report to your supervisor for head count","Re-enter to collect tools"],a:2},
+{id:15,q:"During an emergency, re-entering the site is:",o:["Allowed for EHS only","Allowed with a pass","Allowed","Not allowed for anyone"],a:3},
+{id:16,q:"Emergency drills are conducted:",o:["Once every 6 months","Once a year","Every week","Every month"],a:0},
+{id:17,q:"During a fire emergency you should:",o:["Run as fast as you can","Not run, but walk at a fast pace","Crawl on the floor","Stay at your workstation"],a:1},
+{id:18,q:"During lightning, you should NOT take shelter:",o:["In the site office","In a proper shelter","Under trees or a shelter without a lightning conductor","Indoors"],a:2},
+{id:19,q:"During lightning/thunderstorm, lifting and excavation works on open surfaces must be:",o:["Speeded up","Done by supervisors only","Continued","Stopped"],a:3},
+{id:20,q:"Unsafe practices must be reported in order to:",o:["Prevent a serious accident from taking place","Blame co-workers","Avoid work","Get a reward"],a:0},
+{id:21,q:"The emergency ambulance contact number is:",o:["999","995","1777","991"],a:1},
+{id:22,q:"The maximum hours an employee may work within a day is:",o:["16 hours","8 hours","10 hours","12 hours"],a:3},
+{id:23,q:"The maximum overtime an employee may work in a month is:",o:["100 hours","50 hours","36 hours","72 hours"],a:3},
+{id:24,q:"The minimum duration of a rest break should be:",o:["30 minutes","45 minutes","60 minutes","15 minutes"],a:1},
+{id:25,q:"Heat stroke can result in:",o:["Mild discomfort only","Death","Nothing serious","A fine"],a:1},
+{id:26,q:"If you feel unwell, you should:",o:["Take medicine and continue","Keep working","Not work","Work more slowly"],a:2},
+{id:27,q:"First aid for a heat injury victim includes moving them to:",o:["A heated room","Their dormitory","A sunny spot","A cool place such as under a tree or shelter"],a:3},
+{id:28,q:"During acclimatization (Day 1 to Day 3), a new worker should:",o:["Do light work under shade/indoor with the buddy system","Do no work at all","Work night shift","Do outdoor heavy work"],a:0},
+{id:29,q:"Hourly rest breaks of at least 10 minutes for heavy physical work are required when WBGT reaches:",o:["28°C","30°C","32°C or higher","25°C"],a:2},
+{id:30,q:"The daily Pre-Task Talk (PTT) is conducted by the:",o:["Visitor","Worker","Appointed supervisor","Security guard"],a:2},
+{id:31,q:"The PTT must be conducted:",o:["Once a week","During lunch","After work","Prior to the commencement of work"],a:3},
+{id:32,q:"How many points of PPE are required for site entry?",o:["5","6","3","4"],a:1},
+{id:33,q:"The reflective vest required on site must be:",o:["Orange","Green","Yellow","Red"],a:1},
+{id:34,q:"The safety shoes required on site are:",o:["Any shoes","Canvas shoes","Steel-toe safety shoes","Rubber slippers"],a:2},
+{id:35,q:"The safety helmet must be worn with a:",o:["Light","Visor only","Sticker","Chin strap"],a:3},
+{id:36,q:"Cotton gloves on site are:",o:["Not allowed","Allowed for light work","Allowed for supervisors","Allowed"],a:0},
+{id:37,q:"During noisy works producing more than 85 dBA, you must wear:",o:["A dust mask","Hearing protection such as ear muffs","Gloves","Goggles"],a:1},
+{id:38,q:"For hot works, the face shield is:",o:["For welders only","Optional","Mandatory","Not needed"],a:2},
+{id:39,q:"When handling chemicals, gloves must be:",o:["Heat resistant","Cut resistant","Cotton","Chemical resistant"],a:3},
+{id:40,q:"A full body harness must be anchored to a rigid point:",o:["Above working level","At any point","To another worker","Below working level"],a:0},
+{id:41,q:"A worn or torn safety harness:",o:["May be used","Must not be used","Can be used for short jobs","Can be used with approval"],a:1},
+{id:42,q:"The speed limit for vehicles within the worksite is:",o:["30 km/h","10 km/h","15 km/h","20 km/h"],a:2},
+{id:43,q:"Walking along the designated vehicle access is:",o:["Allowed at night","Allowed with a vest","Allowed","Not allowed at any time"],a:3},
+{id:44,q:"Vehicles entering the site must be guided by a:",o:["Traffic controller","Security guard","Driver","Worker"],a:0},
+{id:45,q:"The RED colour code on equipment means it is:",o:["Safe to use","Unsafe to use / damaged / with defect","Brand new","Inspected"],a:1},
+{id:46,q:"Vehicle wheels filled with earth or mud must be:",o:["Cleaned by the driver only","Left as they are","Thoroughly cleaned before leaving the site","Cleaned weekly"],a:2},
+{id:47,q:"The test certificate validity for Lifting Machines (LM) and Lifting Gear (LG) is:",o:["1 month","3 months","12 months","6 months"],a:3},
+{id:48,q:"Construction waste and food waste must be:",o:["Disposed in separate bins","Buried on site","Burned","Mixed together"],a:0},
+{id:49,q:"Monthly inspection of temporary electrical installations must be done by a:",o:["Worker","Licensed Electrical Worker (LEW)","Supervisor","Operator"],a:1},
+{id:50,q:"The Permit-to-Work system rule is:",o:["Permit once a week","Permit is optional","No permit, no work","Permit after work"],a:2},
+{id:51,q:"Which permit is required for working at height?",o:["Excavation Permit","Lifting Permit","Hot Work Permit","Work at Height Permit"],a:3},
+{id:52,q:"Scaffold above 4 metres must be erected and altered by a:",o:["Approved Scaffold Contractor","Supervisor","Crane operator","General worker"],a:0},
+{id:53,q:"A scaffold displaying a RED tag means:",o:["Safe to use","Access is not allowed","Under inspection but usable","Reserved"],a:1},
+{id:54,q:"Tools and materials must be kept away from the edge of a building by at least:",o:["3 metres","1 metre","5 metres","2 metres"],a:2},
+{id:55,q:"A toeboard is required when working at height beyond 2 metres and must be at least:",o:["30 mm high","10 mm high","90 mm high","50 mm high"],a:2},
+{id:56,q:"When using handheld tools while working at height, a tool lanyard is:",o:["Compulsory","Not needed","For heavy tools only","Optional"],a:0},
+{id:57,q:"When using a ladder, the number of persons allowed on it at one time is:",o:["2","3","1","No limit"],a:2},
+{id:58,q:"Gas cylinders on site must be:",o:["Stored in the rest area","Laid on the ground","Stored vertically and secured onto the trolley","Stacked freely"],a:2},
+{id:59,q:"Oxygen and acetylene cylinders in pallets must be stored apart by at least:",o:["1 metre","10 metres","2 metres","6 metres"],a:3},
+{id:60,q:"Before any chemical is brought to the workplace, the document that must be submitted is the:",o:["Material Safety Data Sheet (MSDS/SDS)","Risk assessment only","Operator certificate","Permit-to-Work"],a:0}
+];
+const LB=["A","B","C","D"];
+const ADMIN_PIN="2026";
+
+// ═══════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════
+let settings={passPercent:75,timeLimitMin:45,gsheetUrl:""};
+let quiz={questions:[],answers:{},current:0,timeLeft:0,user:{},timerId:null};
+
+// ═══════════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════════
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function fmtTime(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+function fmtDate(iso){if(!iso)return"—";return new Date(iso).toLocaleDateString("en-SG",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});}
+function $(id){return document.getElementById(id);}
+function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active");}
+
+// ═══════════════════════════════════════════════════════════════
+// SETTINGS (localStorage)
+// ═══════════════════════════════════════════════════════════════
+function loadSettings(){
+  try{const s=localStorage.getItem("sic-settings");if(s)settings=JSON.parse(s);}catch(e){}
+  $("set-pass").value=settings.passPercent;
+  $("set-time").value=settings.timeLimitMin;
+  $("set-gsheet").value=settings.gsheetUrl||"";
+  $("pill-pass").textContent="✓ Pass: "+settings.passPercent+"%";
+  $("pill-time").textContent="⏱ "+settings.timeLimitMin+" min";
+  updateGsheetStatus();
+}
+function saveSettings(){
+  settings.passPercent=Math.max(1,Math.min(100,parseInt($("set-pass").value)||75));
+  settings.timeLimitMin=Math.max(1,Math.min(180,parseInt($("set-time").value)||45));
+  settings.gsheetUrl=($("set-gsheet").value||"").trim();
+  localStorage.setItem("sic-settings",JSON.stringify(settings));
+  $("pill-pass").textContent="✓ Pass: "+settings.passPercent+"%";
+  $("pill-time").textContent="⏱ "+settings.timeLimitMin+" min";
+  updateGsheetStatus();
+}
+function updateGsheetStatus(){
+  const el=$("gsheet-status");
+  if(settings.gsheetUrl){el.textContent="✓ Connected";el.className="g-sheet-status on";}
+  else{el.textContent="Not configured";el.className="g-sheet-status off";}
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RESULTS (localStorage + Google Sheets)
+// ═══════════════════════════════════════════════════════════════
+function getResults(){
+  try{const r=localStorage.getItem("sic-results");return r?JSON.parse(r):[];}catch(e){return[];}
+}
+function addResult(entry){
+  const all=getResults();
+  all.unshift(entry);
+  localStorage.setItem("sic-results",JSON.stringify(all.slice(0,500)));
+  // Also push to Google Sheets
+  if(settings.gsheetUrl){
+    fetch(settings.gsheetUrl,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify(entry)}).catch(()=>{});
+  }
+}
+function clearResults(){
+  if(!confirm("Clear all local results?"))return;
+  localStorage.removeItem("sic-results");
+  loadAdminResults();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// LOGIN → START
+// ═══════════════════════════════════════════════════════════════
+function startQuiz(){
+  const name=$("inp-name").value.trim();
+  const company=$("inp-company").value.trim();
+  const nric=$("inp-nric").value.trim();
+  if(!name||!company||!nric){$("login-err").classList.remove("hidden");return;}
+  $("login-err").classList.add("hidden");
+  loadSettings();
+  quiz.user={name,company,nric};
+  quiz.questions=shuffle(QS);
+  quiz.answers={};
+  quiz.current=0;
+  quiz.timeLeft=settings.timeLimitMin*60;
+  buildDots();
+  renderQ();
+  startTimer();
+  showScreen("scr-quiz");
+}
+
+// ═══════════════════════════════════════════════════════════════
+// QUIZ RENDERING
+// ═══════════════════════════════════════════════════════════════
+function renderQ(){
+  const q=quiz.questions[quiz.current];
+  const total=quiz.questions.length;
+  $("q-counter").innerHTML="Q"+(quiz.current+1)+"<span>/"+total+"</span>";
+  $("prog-fill").style.width=((quiz.current+1)/total*100)+"%";
+  $("q-text").textContent=q.q;
+  const answered=Object.keys(quiz.answers).length;
+  $("answered-pill").textContent=answered+" answered";
+
+  // Options
+  const c=$("opts-container");
+  c.innerHTML="";
+  q.o.forEach((opt,i)=>{
+    const btn=document.createElement("button");
+    btn.className="opt-btn"+(quiz.answers[quiz.current]===i?" sel":"");
+    btn.innerHTML='<span class="opt-lbl">'+LB[i]+'</span><span>'+opt+'</span>';
+    btn.onclick=()=>{quiz.answers[quiz.current]=i;renderQ();updateDots();};
+    c.appendChild(btn);
+  });
+
+  // Nav buttons
+  $("btn-prev").disabled=quiz.current===0;
+  if(quiz.current<total-1){
+    $("btn-next").textContent="Next →";
+    $("btn-next").className="btn btn-primary";
+    $("btn-next").style.width="auto";
+    $("btn-next").style.padding="10px 22px";
+    $("btn-next").onclick=()=>navQ(1);
+  }else{
+    $("btn-next").textContent="Submit ✓";
+    $("btn-next").className="btn btn-green";
+    $("btn-next").style.width="auto";
+    $("btn-next").style.padding="10px 22px";
+    $("btn-next").onclick=openConfirm;
+  }
+}
+
+function navQ(dir){
+  quiz.current=Math.max(0,Math.min(quiz.questions.length-1,quiz.current+dir));
+  renderQ();
+  updateDots();
+}
+
+function buildDots(){
+  const c=$("dots-container");
+  c.innerHTML="";
+  quiz.questions.forEach((_,i)=>{
+    const d=document.createElement("button");
+    d.className="dot";
+    d.textContent=i+1;
+    d.onclick=()=>{quiz.current=i;renderQ();updateDots();};
+    c.appendChild(d);
+  });
+  updateDots();
+}
+
+function updateDots(){
+  const dots=$("dots-container").children;
+  for(let i=0;i<dots.length;i++){
+    const done=quiz.answers[i]!==undefined;
+    const here=i===quiz.current;
+    dots[i].style.background=done?(here?"#1e40af":"#3b82f6"):(here?"#64748b":"#e2e8f0");
+    dots[i].style.color=(done||here)?"#fff":"#94a3b8";
+    dots[i].style.fontWeight=here?"800":"600";
+    dots[i].style.transform=here?"scale(1.15)":"scale(1)";
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TIMER
+// ═══════════════════════════════════════════════════════════════
+function startTimer(){
+  clearInterval(quiz.timerId);
+  renderTimer();
+  quiz.timerId=setInterval(()=>{
+    quiz.timeLeft--;
+    renderTimer();
+    if(quiz.timeLeft<=0){clearInterval(quiz.timerId);doSubmit();}
+  },1000);
+}
+function renderTimer(){
+  $("timer-text").textContent=fmtTime(quiz.timeLeft);
+  const box=$("timer-box");
+  box.className=quiz.timeLeft<60?"timer urgent":"timer ok";
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SUBMIT
+// ═══════════════════════════════════════════════════════════════
+function openConfirm(){
+  const answered=Object.keys(quiz.answers).length;
+  const total=quiz.questions.length;
+  $("conf-answered").textContent=answered;
+  $("conf-total").textContent=total;
+  if(answered<total){
+    $("conf-warn").textContent="⚠ "+(total-answered)+" unanswered — will be marked incorrect.";
+    $("conf-warn").classList.remove("hidden");
+  }else{$("conf-warn").classList.add("hidden");}
+  $("confirm-overlay").classList.remove("hidden");
+}
+function closeConfirm(){$("confirm-overlay").classList.add("hidden");}
+
+function doSubmit(){
+  clearInterval(quiz.timerId);
+  $("confirm-overlay").classList.add("hidden");
+  const qs=quiz.questions;
+  let correct=0;
+  const wrong=[];
+  qs.forEach((q,i)=>{
+    const picked=quiz.answers[i];
+    if(picked===q.a)correct++;
+    else wrong.push({qId:q.id,question:q.q,picked:picked!==undefined?LB[picked]+". "+q.o[picked]:"No answer",correct:LB[q.a]+". "+q.o[q.a]});
+  });
+  const pct=Math.round((correct/qs.length)*100);
+  const passed=pct>=settings.passPercent;
+  const entry={
+    id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    name:quiz.user.name,company:quiz.user.company,nric:quiz.user.nric,
+    date:new Date().toISOString(),
+    total:qs.length,correct,pct,passed,
+    wrong,passThreshold:settings.passPercent,timeLimit:settings.timeLimitMin
+  };
+  addResult(entry);
+  showResult(entry);
+}
+
+function showResult(r){
+  const banner=$("res-banner");
+  banner.className="res-banner "+(r.passed?"pass":"fail");
+  $("res-icon").textContent=r.passed?"✅":"❌";
+  $("res-status").textContent=r.passed?"PASSED":"FAILED";
+  $("res-user").textContent=r.name+" — "+r.company;
+  $("res-pct").textContent=r.pct+"%";
+  $("res-correct").textContent=r.correct+"/"+r.total;
+  $("res-pass").textContent=r.passThreshold+"%";
+  const wb=$("res-wrong-box");
+  if(r.wrong.length>0){
+    wb.classList.remove("hidden");
+    $("res-wrong-title").textContent="❌ Incorrect Answers ("+r.wrong.length+")";
+    $("res-wrong-list").innerHTML=r.wrong.map(w=>
+      '<div class="wrong-item"><p class="wrong-q">Q'+w.qId+'. '+w.question+'</p><p class="wrong-picked">✗ Your answer: '+w.picked+'</p><p class="wrong-correct">✓ Correct: '+w.correct+'</p></div>'
+    ).join("");
+  }else{wb.classList.add("hidden");}
+  showScreen("scr-result");
+}
+
+function backToHome(){
+  $("inp-name").value="";$("inp-company").value="";$("inp-nric").value="";
+  loadSettings();
+  showScreen("scr-login");
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ADMIN
+// ═══════════════════════════════════════════════════════════════
+function adminLogin(){
+  if($("inp-pin").value!==ADMIN_PIN){$("inp-pin").value="";return;}
+  $("inp-pin").value="";
+  loadSettings();
+  loadAdminResults();
+  showScreen("scr-admin");
+}
+function adminLogout(){showScreen("scr-login");}
+
+function loadAdminResults(){
+  const all=getResults();
+  const pc=all.filter(r=>r.passed).length;
+  $("stat-total").textContent=all.length;
+  $("stat-pass").textContent=pc;
+  $("stat-fail").textContent=all.length-pc;
+  $("res-count").textContent=all.length;
+  const wrap=$("admin-table-wrap");
+  if(!all.length){wrap.innerHTML='<p style="color:var(--sub);font-size:13px;text-align:center;padding:30px 0">No quiz attempts recorded yet.</p>';return;}
+  let html='<div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Company</th><th>NRIC/WP</th><th>Date</th><th>Score</th><th>Status</th><th></th></tr></thead><tbody>';
+  all.forEach((r,i)=>{
+    html+='<tr><td>'+r.name+'</td><td>'+r.company+'</td><td>'+r.nric+'</td><td>'+fmtDate(r.date)+'</td><td><strong>'+r.pct+'%</strong> <span style="color:var(--sub)">('+r.correct+'/'+r.total+')</span></td><td><span class="badge '+(r.passed?"pass":"fail")+'">'+(r.passed?"PASS":"FAIL")+'</span></td><td><button class="view-btn" onclick="viewDetail('+i+')">View →</button></td></tr>';
+  });
+  html+='</tbody></table></div>';
+  wrap.innerHTML=html;
+}
+
+function viewDetail(idx){
+  const all=getResults();
+  const r=all[idx];if(!r)return;
+  const banner=$("det-banner");
+  banner.className="res-banner "+(r.passed?"pass":"fail");
+  $("det-name").textContent=r.name;
+  $("det-info").textContent=r.company+" • NRIC/WP: "+r.nric;
+  $("det-date").textContent=fmtDate(r.date);
+  $("det-pct").textContent=r.pct+"%";
+  $("det-correct").textContent=r.correct+"/"+r.total;
+  $("det-result").textContent=r.passed?"PASS":"FAIL";
+  $("det-result").style.color=r.passed?"var(--green)":"var(--red)";
+  const wb=$("det-wrong-box");
+  if(r.wrong&&r.wrong.length>0){
+    wb.classList.remove("hidden");
+    $("det-wrong-title").textContent="Wrong Answers ("+r.wrong.length+")";
+    $("det-wrong-list").innerHTML=r.wrong.map(w=>
+      '<div class="wrong-item"><p class="wrong-q">Q'+w.qId+'. '+w.question+'</p><p class="wrong-picked">✗ Their answer: '+w.picked+'</p><p class="wrong-correct">✓ Correct: '+w.correct+'</p></div>'
+    ).join("");
+  }else{wb.classList.add("hidden");}
+  showScreen("scr-admin-detail");
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+loadSettings();
+$("inp-pin").addEventListener("keydown",e=>{if(e.key==="Enter")adminLogin();});
+</script>
+</body>
+</html>
